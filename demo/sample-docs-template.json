@@ -1,0 +1,191 @@
+[
+  {
+    "id": "demo-docs-report",
+    "name": "데모 시험성적서 (Word/한글) -> test-form.html",
+    "urlPattern": "test-form.html",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "fields": [
+      {
+        "id": "doc-field-1",
+        "label": "성적서 번호",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "#reportNo",
+        "selectorHint": "#reportNo",
+        "transform": "no_spaces",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 0,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-2",
+        "label": "접수일자",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "#receivedDate",
+        "selectorHint": "#receivedDate",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 1,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-3",
+        "label": "의뢰인",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "input[name=\"clientName\"]",
+        "selectorHint": "input[name=\"clientName\"]",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 2,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-4",
+        "label": "시료명",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "input[name=\"sampleName\"]",
+        "selectorHint": "input[name=\"sampleName\"]",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 3,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-5",
+        "label": "시험항목",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "#testItem",
+        "selectorHint": "#testItem",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 4,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-6",
+        "label": "시험결과",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "#resultValue",
+        "selectorHint": "#resultValue",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 5,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-7",
+        "label": "연락처",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "input[name=\"phone\"]",
+        "selectorHint": "input[name=\"phone\"]",
+        "transform": "digits_only",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 6,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-8",
+        "label": "판정",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "#verdict",
+        "selectorHint": "#verdict",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 7,
+          "colIndex": 1
+        }
+      },
+      {
+        "id": "doc-field-9",
+        "label": "비고",
+        "page": 1,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "selector": "#remarks",
+        "selectorHint": "#remarks",
+        "transform": "trim",
+        "docTarget": {
+          "kind": "cell",
+          "tableIndex": 0,
+          "rowIndex": 8,
+          "colIndex": 1
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Doc2Form: 文書からWebフォームへ自動入力"
+  },
+  "extDescription": {
+    "message": "PDF・Word・Excel・CSVの項目をWebフォームにそのまま転記。ブラウザ内だけで動くので外部送信はありません。"
+  },
+  "actionTitle": {
+    "message": "Doc2Form を開く"
+  },
+  "commandRunAutofill": {
+    "message": "現在のテンプレートでWebフォームに入力"
+  }
+}

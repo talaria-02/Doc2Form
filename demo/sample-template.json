@@ -1,0 +1,137 @@
+[
+  {
+    "id": "demo-ktr-report",
+    "name": "데모 시험성적서 -> test-form.html",
+    "urlPattern": "test-form.html",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "fields": [
+      {
+        "id": "demo-field-1",
+        "label": "성적서 번호",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.178171,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "#reportNo",
+        "selectorHint": "#reportNo",
+        "transform": "no_spaces"
+      },
+      {
+        "id": "demo-field-2",
+        "label": "접수일자",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.218556,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "#receivedDate",
+        "selectorHint": "#receivedDate",
+        "transform": "date_iso"
+      },
+      {
+        "id": "demo-field-3",
+        "label": "의뢰인",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.258941,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "input[name=\"clientName\"]",
+        "selectorHint": "input[name=\"clientName\"]",
+        "transform": "trim"
+      },
+      {
+        "id": "demo-field-4",
+        "label": "시료명",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.299327,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "input[name=\"sampleName\"]",
+        "selectorHint": "input[name=\"sampleName\"]",
+        "transform": "trim"
+      },
+      {
+        "id": "demo-field-5",
+        "label": "시험항목",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.339712,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "#testItem",
+        "selectorHint": "#testItem",
+        "transform": "trim"
+      },
+      {
+        "id": "demo-field-6",
+        "label": "시험결과",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.380097,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "#resultValue",
+        "selectorHint": "#resultValue",
+        "transform": "digits_only"
+      },
+      {
+        "id": "demo-field-7",
+        "label": "연락처",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.420482,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "input[name=\"phone\"]",
+        "selectorHint": "input[name=\"phone\"]",
+        "transform": "digits_only"
+      },
+      {
+        "id": "demo-field-8",
+        "label": "판정",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.460868,
+          "w": 0.629956,
+          "h": 0.040385
+        },
+        "selector": "#verdict",
+        "selectorHint": "#verdict",
+        "transform": "trim"
+      },
+      {
+        "id": "demo-field-9",
+        "label": "비고",
+        "page": 1,
+        "rect": {
+          "x": 0.28558,
+          "y": 0.501253,
+          "w": 0.629956,
+          "h": 0.058202
+        },
+        "selector": "#remarks",
+        "selectorHint": "#remarks",
+        "transform": "trim"
+      }
+    ]
+  }
+]

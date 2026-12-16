@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Doc2Form: 문서 내용을 웹폼에 자동 입력"
+  },
+  "extDescription": {
+    "message": "PDF·워드·한글·엑셀·CSV에서 원하는 칸만 골라 웹페이지에 바로 입력합니다. 내 PC에서만 동작해 외부 전송이 없습니다."
+  },
+  "actionTitle": {
+    "message": "Doc2Form 열기"
+  },
+  "commandRunAutofill": {
+    "message": "현재 템플릿으로 웹폼 자동 입력"
+  }
+}

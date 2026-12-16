@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doc2Form</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 1) 헤더: 템플릿 선택 + 새 템플릿 + 더보기 -->
+    <header class="topbar">
+      <label class="tpl-label" for="templateSelect" data-i18n="templateLabel">템플릿</label>
+      <select id="templateSelect" class="tpl-select"></select>
+      <button type="button" id="newTemplate" class="icon-btn" data-i18n-title="newTemplateTitle" title="새 템플릿" aria-label="새 템플릿">＋</button>
+      <div class="menu">
+        <button type="button" id="moreMenuButton" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" data-i18n-title="moreMenuTitle" title="템플릿 설정·내보내기" aria-label="템플릿 더보기 메뉴">⋯</button>
+        <div id="moreMenu" class="menu-panel" role="group" aria-label="템플릿 설정" hidden>
+          <label class="menu-field"><span data-i18n="menuName">이름</span><input id="templateName" data-i18n-placeholder="menuNamePlaceholder" placeholder="템플릿 이름" /></label>
+          <label class="menu-field"><span data-i18n="menuUrl">대상 URL 메모</span><input id="urlPattern" data-i18n-placeholder="menuUrlPlaceholder" placeholder="예: intranet.example.com/register" /></label>
+          <label class="menu-field"><span data-i18n="menuLanguage">언어 / Language</span>
+            <select id="localeSelect">
+              <option value="auto" data-i18n="langAuto">자동 (브라우저 언어)</option>
+              <option value="ko">한국어</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+              <option value="zh_CN">简体中文</option>
+            </select>
+          </label>
+          <div class="menu-sep"></div>
+          <button type="button" id="exportTemplates" class="menu-item" data-i18n="exportTemplates">⇩ 템플릿 내보내기 (JSON)</button>
+          <button type="button" id="importTemplates" class="menu-item" data-i18n="importTemplates">⇧ 템플릿 불러오기 (JSON)</button>
+          <input type="file" id="importInput" accept="application/json,.json" hidden />
+          <div class="menu-sep"></div>
+          <button type="button" id="copyDiagnostics" class="menu-item" data-i18n="copyDiagnostics">🐞 안 되는 사이트 진단 복사 (익명)</button>
+          <button type="button" id="deleteTemplate" class="menu-item danger" data-i18n="deleteTemplate">현재 템플릿 삭제</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2) 단계 안내 -->
+    <nav class="steps" aria-label="진행 단계">
+      <ol id="steps" class="step-list"></ol>
+      <p id="stepHint" class="step-hint"></p>
+    </nav>
+
+    <!-- 3) 중단 2분할: PDF 뷰어 / 필드 매핑 -->
+    <main class="split">
+      <section id="viewer" class="pane viewer" aria-label="문서 뷰어">
+        <div class="pane-bar">
+          <button type="button" id="toggleViewer" class="icon-btn ghost" aria-expanded="true" aria-controls="viewerBody" title="문서 접기/펼치기" aria-label="문서 뷰어 접기">▾</button>
+          <span id="fileName" class="file-name" data-i18n="noDocument">문서 없음</span>
+          <button type="button" id="openPdf" class="btn small" data-i18n="openBtn" title="PDF · Word(.docx) · 한글(.hwpx/.hwp) · Excel(.xlsx) · CSV/TSV 열기">열기</button>
+          <span id="pageNav" class="bar-group">
+            <button type="button" id="prevPage" class="icon-btn ghost" aria-label="이전 페이지">‹</button>
+            <span id="pageInfo" class="mono">-/-</span>
+            <button type="button" id="nextPage" class="icon-btn ghost" aria-label="다음 페이지">›</button>
+          </span>
+          <span class="bar-group" title="Ctrl+휠 또는 Ctrl+드래그로도 확대/축소 (50%~350%)">
+            <button type="button" id="zoomOut" class="icon-btn ghost" aria-label="축소">−</button>
+            <span id="zoomInfo" class="mono">100%</span>
+            <button type="button" id="zoomIn" class="icon-btn ghost" aria-label="확대">+</button>
+          </span>
+          <input type="file" id="pdfInput" accept="application/pdf,.pdf,.docx,.hwpx,.hwp,.xlsx,.csv,.tsv" multiple hidden />
+        </div>
+        <div id="queueBar" class="queue-bar" aria-label="열린 문서 전환" hidden>
+          <button type="button" id="prevDoc" class="icon-btn ghost" title="이전 문서 (Alt+←)" aria-label="이전 문서">◀</button>
+          <select id="docSelect" class="queue-select" aria-label="문서 목록"></select>
+          <button type="button" id="nextDoc" class="icon-btn ghost" title="다음 문서 (Alt+→)" aria-label="다음 문서">▶</button>
+          <button type="button" id="addDocs" class="icon-btn ghost" title="여러 문서 추가" aria-label="문서 추가">＋</button>
+          <button type="button" id="removeDoc" class="icon-btn ghost" title="현재 문서를 목록에서 제거" aria-label="현재 문서 제거">✕</button>
+        </div>
+        <div id="scanWarning" class="warning" role="alert" hidden></div>
+        <div id="viewerBody" class="viewer-body">
+          <div id="canvasHost" class="canvas-host"></div>
+          <div id="docHost" class="doc-host" aria-label="문서(Word·한글·Excel·CSV) — 값 셀이나 문단을 클릭하면 필드로 추가" hidden></div>
+          <div id="dropZone" class="drop-zone">
+            <span class="drop-icon" aria-hidden="true">📄</span>
+            <strong data-i18n="dropTitle">문서를 여기로 끌어다 놓으세요 (여러 개 가능)</strong>
+            <span class="muted small-text" data-i18n="dropFormats">PDF · Word(.docx) · 한글(.hwpx/.hwp) · Excel(.xlsx) · CSV</span>
+            <button type="button" id="openPdfEmpty" class="btn primary" data-i18n="openEmptyBtn">문서 열기</button>
+            <span class="muted small-text" data-i18n="localPrivacy">파일은 이 컴퓨터 밖으로 나가지 않습니다</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane fields" aria-labelledby="fieldsTitle">
+        <div class="pane-bar">
+          <h2 id="fieldsTitle"><span data-i18n="fieldsTitle">필드 매핑</span> <span id="fieldCount" class="count">0</span></h2>
+          <label class="auto-pick-toggle" data-i18n-title="autoPickTitle" title="영역 선택 직후 자동으로 웹 칸 찍기를 켜고, 웹 칸 클릭 시 즉시 값을 입력합니다">
+            <input type="checkbox" id="autoPickToggle" checked />
+            <span data-i18n="autoPickLabel">바로 입력</span>
+          </label>
+          <span id="linkedCount" class="linked-count"></span>
+        </div>
+        <ol id="fieldList" class="field-list"></ol>
+      </section>
+    </main>
+
+    <!-- 4) 하단 실행 바 -->
+    <footer class="actionbar">
+      <div class="action-options">
+        <label class="auto-pick-toggle" data-i18n-title="autoFillTitle" title="다른 문서를 열거나 ◀/▶로 전환하면 연결된 웹 칸에 자동으로 값을 입력합니다">
+          <input type="checkbox" id="autoFillToggle" checked />
+          <span data-i18n="autoFillLabel">문서 전환 시 자동 입력</span>
+        </label>
+        <span id="queueProgressText" class="queue-progress"></span>
+      </div>
+      <div class="actions">
+        <button type="button" id="runFill" class="btn primary run" title="Alt+Shift+F"><span data-i18n="runFillBtn">자동 입력</span> <kbd>Alt+Shift+F</kbd></button>
+        <button type="button" id="undoFill" class="btn" data-i18n="undoBtn" title="Undo">↶ Undo</button>
+      </div>
+      <div class="status-row">
+        <p id="status" class="status" role="status" aria-live="polite" title="눌러서 전체 보기"></p>
+        <button type="button" id="grantAccess" class="link" hidden data-i18n="grantAccessDefault">이 사이트 접근 허용</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

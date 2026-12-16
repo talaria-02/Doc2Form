@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Doc2Form: Local Doc to Web Form Autofill"
+  },
+  "extDescription": {
+    "message": "Fill web forms from local PDF, Word, Excel, and CSV files. Runs offline in your browser with no uploads or account."
+  },
+  "actionTitle": {
+    "message": "Open Doc2Form"
+  },
+  "commandRunAutofill": {
+    "message": "Fill web form with current template"
+  }
+}

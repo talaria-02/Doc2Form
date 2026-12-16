@@ -1,0 +1,143 @@
+{
+  "page": {
+    "width": 595.28,
+    "height": 841.89
+  },
+  "fields": [
+    {
+      "key": "reportNo",
+      "label": "성적서 번호",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.178171,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "KTR-2026-12345",
+      "transform": "no_spaces",
+      "transformed": "KTR-2026-12345",
+      "selector": "#reportNo"
+    },
+    {
+      "key": "receivedDate",
+      "label": "접수일자",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.218556,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "2026. 12. 14",
+      "transform": "date_iso",
+      "transformed": "2026-12-14",
+      "selector": "#receivedDate"
+    },
+    {
+      "key": "clientName",
+      "label": "의뢰인",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.258941,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "(주)한국테크 Hankook Tech Co.",
+      "transform": "trim",
+      "transformed": "(주)한국테크 Hankook Tech Co.",
+      "selector": "input[name=\"clientName\"]"
+    },
+    {
+      "key": "sampleName",
+      "label": "시료명",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.299327,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "스테인리스 볼트 M8",
+      "transform": "trim",
+      "transformed": "스테인리스 볼트 M8",
+      "selector": "input[name=\"sampleName\"]"
+    },
+    {
+      "key": "testItem",
+      "label": "시험항목",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.339712,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "인장강도 (Tensile Strength)",
+      "transform": "trim",
+      "transformed": "인장강도 (Tensile Strength)",
+      "selector": "#testItem"
+    },
+    {
+      "key": "resultValue",
+      "label": "시험결과",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.380097,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "523.4 MPa",
+      "transform": "digits_only",
+      "transformed": "523.4",
+      "selector": "#resultValue"
+    },
+    {
+      "key": "phone",
+      "label": "연락처",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.420482,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "Tel. 02-1234-5678",
+      "transform": "digits_only",
+      "transformed": "02-1234-5678",
+      "selector": "input[name=\"phone\"]"
+    },
+    {
+      "key": "verdict",
+      "label": "판정",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.460868,
+        "w": 0.629956,
+        "h": 0.040385
+      },
+      "expected": "적합",
+      "transform": "trim",
+      "transformed": "적합",
+      "selector": "#verdict"
+    },
+    {
+      "key": "remarks",
+      "label": "비고",
+      "page": 1,
+      "rect": {
+        "x": 0.28558,
+        "y": 0.501253,
+        "w": 0.629956,
+        "h": 0.058202
+      },
+      "expected": "KS B 0802 시험방법에 따름. 시료는 의뢰인 제공품임.",
+      "transform": "trim",
+      "transformed": "KS B 0802 시험방법에 따름. 시료는 의뢰인 제공품임.",
+      "selector": "#remarks"
+    }
+  ]
+}

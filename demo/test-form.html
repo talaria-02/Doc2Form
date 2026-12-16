@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>데모 접수 폼 — Local PDF Form Autofill</title>
+  <style>
+    body { font-family: system-ui, "Malgun Gothic", sans-serif; max-width: 720px; margin: 32px auto; color: #1f2937; }
+    h1 { font-size: 20px; }
+    .hint { color: #6b7280; font-size: 13px; }
+    form { display: grid; grid-template-columns: 140px 1fr; gap: 10px 14px; align-items: center; margin-top: 16px; }
+    label { font-weight: 600; font-size: 14px; }
+    input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    textarea { min-height: 64px; }
+    .full { grid-column: 1 / -1; }
+    .badge { font-size: 12px; color: #2563eb; }
+    #state { font-family: ui-monospace, monospace; font-size: 12px; background: #f8fafc; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
+    button { padding: 8px 14px; border-radius: 6px; border: 1px solid #1d4ed8; background: #2563eb; color: #fff; cursor: pointer; }
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    #themeToggle { background: transparent; color: inherit; border-color: #94a3b8; padding: 5px 10px; font-size: 13px; }
+    body.dark { background: #111827; color: #f3f4f6; }
+    body.dark .hint { color: #9ca3af; }
+    body.dark input, body.dark select, body.dark textarea { background: #1f2937; color: #f9fafb; border-color: #374151; }
+    body.dark #state { background: #1f2937; color: #e5e7eb; }
+  </style>
+</head>
+<body>
+  <div class="head-row">
+    <h1>시험 접수 등록 (데모 인트라넷)</h1>
+    <button type="button" id="themeToggle">🌙 다크모드</button>
+  </div>
+  <p class="hint">
+    Side Panel 에서 <code>demo/sample.pdf</code> 와 <code>demo/sample-template.json</code> 을 불러온 뒤
+    <b>원클릭 자동 입력 (Alt+Shift+F)</b> 을 누르세요. 확장 프로그램은 값을 채우기만 하고 <b>제출 버튼은 누르지 않습니다</b>.
+  </p>
+
+  <form id="registerForm" autocomplete="off">
+    <label for="reportNo">성적서 번호</label>
+    <input id="reportNo" name="reportNo" type="text" />
+
+    <label for="receivedDate">접수일자</label>
+    <input id="receivedDate" name="receivedDate" type="date" />
+
+    <label for=":r1a:">의뢰인 <span class="badge">React 제어</span></label>
+    <input id=":r1a:" name="clientName" type="text" data-controlled="true" />
+
+    <label for=":r1b:">시료명 <span class="badge">React 제어</span></label>
+    <input id=":r1b:" name="sampleName" type="text" data-controlled="true" />
+
+    <label for="testItem">시험항목</label>
+    <input id="testItem" name="testItem" type="text" />
+
+    <label for="resultValue">시험결과 (MPa)</label>
+    <input id="resultValue" name="resultValue" type="number" step="0.1" />
+
+    <label for="phone">연락처</label>
+    <input id="phone" name="phone" type="tel" placeholder="02-0000-0000" />
+
+    <label for="verdict">판정</label>
+    <select id="verdict" name="verdict">
+      <option value="">-- 선택 --</option>
+      <option value="PASS">적합</option>
+      <option value="FAIL">부적합</option>
+    </select>
+
+    <label for="remarks">비고</label>
+    <textarea id="remarks" name="remarks"></textarea>
+
+    <label for="urgent">긴급 처리</label>
+    <input id="urgent" name="urgent" type="checkbox" />
+
+    <div class="full"><button type="submit">접수 등록 (제출)</button> <span id="submitCount">제출 횟수: 0</span></div>
+    <div class="full">
+      <div class="hint">React 제어 입력 상태 (native setter 주입이 아니면 이벤트 후 값이 되돌아갑니다):</div>
+      <div id="state"></div>
+    </div>
+  </form>
+
+  <script>
+    // React 의 value tracker 동작을 흉내낸다: 인스턴스 setter 로 값을 넣으면 input 이벤트 시 변경으로 인식하지 않고,
+    // 다음 렌더에서 state 값으로 되돌린다. HTMLInputElement.prototype native setter 로 넣어야만 state 가 갱신된다.
+    (function () {
+      const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      const state = {};
+      const stateBox = document.getElementById("state");
+      const renderState = () => { stateBox.textContent = JSON.stringify(state, null, 2); };
+
+      document.querySelectorAll('input[data-controlled="true"]').forEach((input) => {
+        const key = input.name;
+        state[key] = "";
+        let tracked = "";
+        Object.defineProperty(input, "value", {
+          configurable: true,
+          get() { return proto.get.call(this); },
+          set(v) { tracked = String(v); proto.set.call(this, v); },
+        });
+        const rerender = () => {
+          if (proto.get.call(input) !== state[key]) { proto.set.call(input, state[key]); tracked = state[key]; }
+        };
+        input.addEventListener("input", () => {
+          const real = proto.get.call(input);
+          if (real !== tracked) { tracked = real; state[key] = real; renderState(); }
+          queueMicrotask(rerender);
+        });
+      });
+      renderState();
+
+      let submits = 0;
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        submits += 1;
+        document.getElementById("submitCount").textContent = "제출 횟수: " + submits;
+      });
+      const themeToggle = document.getElementById("themeToggle");
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const dark = document.body.classList.toggle("dark");
+          themeToggle.textContent = dark ? "☀ 라이트모드" : "🌙 다크모드";
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>실전 UI 호환성 테스트 (AntD · MUI Select · Time · 테이블)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px auto; max-width: 780px; background: #0f172a; color: #e2e8f0; padding: 0 16px; }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    p.sub { color: #94a3b8; font-size: 13px; margin-top: 0; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin: 14px 0; }
+    .card h2 { font-size: 15px; margin: 0 0 12px; color: #93c5fd; }
+    .row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .row > label, .row > .lbl { width: 150px; font-size: 13px; color: #cbd5e1; }
+    .ant-select, .MuiSelect-select, .ant-input-affix-wrapper, .ant-picker, input[type="time"], table input {
+      background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; font-size: 14px;
+    }
+    .ant-select { position: relative; min-width: 260px; cursor: pointer; }
+    .ant-select-selector { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; }
+    .ant-select-selection-search-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .ant-select-dropdown, .mui-popup {
+      position: fixed; z-index: 9999; background: #1e293b; border: 1px solid #60a5fa; border-radius: 8px;
+      min-width: 240px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+    [role="option"] { padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    [role="option"]:hover { background: #334155; }
+    .MuiSelect-select { min-width: 240px; padding: 8px 12px; cursor: pointer; }
+    .ant-input-affix-wrapper { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 240px; }
+    .ant-input-affix-wrapper input { border: none; background: transparent; color: inherit; outline: none; flex: 1; font-size: 14px; }
+    .ant-picker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 240px; }
+    .ant-picker input { border: none; background: transparent; color: inherit; outline: none; flex: 1; font-size: 14px; }
+    button[role="switch"] { width: 46px; height: 24px; border-radius: 999px; border: 1px solid #64748b; background: #334155; cursor: pointer; position: relative; }
+    button[role="switch"][aria-checked="true"] { background: #2563eb; border-color: #60a5fa; }
+    input[type="time"] { padding: 6px 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #334155; padding: 8px 10px; text-align: left; }
+    th { width: 150px; background: #0f172a; font-size: 13px; color: #cbd5e1; }
+    td input { width: 100%; box-sizing: border-box; padding: 6px 8px; }
+    .disabled-box { display: inline-block; padding: 4px; }
+    .disabled-box input { padding: 6px 10px; background: #1e293b; color: #64748b; border: 1px dashed #475569; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>실전 UI 호환성 검증 페이지 (AntD · MUI · Time · 레거시 표)</h1>
+  <p class="sub">방금 실제 사이트 테스트에서 막혔던 5가지 패턴을 로컬 HTML 로 그대로 재현했습니다.</p>
+
+  <section class="card">
+    <h2>1. Ant Design 스타일 커스텀 Select · Affix Input · DatePicker · Switch</h2>
+    <div class="row">
+      <label for="antCategory">시험항목 (AntD Select)</label>
+      <div class="ant-select" id="antSelectBox">
+        <div class="ant-select-selector">
+          <span class="ant-select-selection-search">
+            <input id="antCategory" type="search" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="antCategory_list" readonly class="ant-select-selection-search-input" />
+          </span>
+          <span class="ant-select-selection-placeholder" id="antCategoryText">선택하세요</span>
+          <span class="ant-select-arrow">▾</span>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <label for="antAffix">성적서 번호 (Affix 래퍼)</label>
+      <span class="ant-input-affix-wrapper">
+        <span class="ant-input-prefix">📋</span>
+        <input id="antAffix" class="ant-input" type="text" placeholder="래퍼/아이콘을 눌러도 찍힘" />
+      </span>
+    </div>
+    <div class="row">
+      <label for="antDate">접수일자 (DatePicker 래퍼)</label>
+      <div class="ant-picker">
+        <div class="ant-picker-input">
+          <input id="antDate" placeholder="Select date" />
+        </div>
+        <span class="ant-picker-suffix">📅</span>
+      </div>
+    </div>
+    <div class="row">
+      <span class="lbl">긴급 여부 (AntD Switch)</span>
+      <button type="button" id="antSwitch" role="switch" aria-checked="false" aria-label="긴급 여부"></button>
+      <span id="antSwitchText" style="font-size:13px;color:#94a3b8;">OFF</span>
+    </div>
+    <div class="row">
+      <span class="lbl">비활성 칸 (Disabled 안내 확인)</span>
+      <div class="ant-form-item-control-input-content disabled-box">
+        <input id="antDisabled" disabled value="잠긴 입력칸" />
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. MUI 스타일 Select (div[role="combobox"] + 비동기 팝업)</h2>
+    <div class="row">
+      <label id="muiVerdict-label">판정 (MUI Select)</label>
+      <div class="MuiInputBase-root">
+        <div id="muiVerdict" tabindex="0" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="muiVerdict-label muiVerdict" class="MuiSelect-select">선택하세요</div>
+        <input aria-hidden="true" tabindex="-1" type="hidden" id="muiVerdictHidden" value="" />
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. httpbin 스타일 시간 입력 (&lt;input type="time"&gt;)</h2>
+    <div class="row">
+      <label for="deliveryTime">Preferred delivery time</label>
+      <input id="deliveryTime" name="delivery" type="time" />
+      <span style="font-size:12px;color:#94a3b8;">예: "오전 04:06", "오후 2시 30분", "14:30" 자동 보정</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. 한국 공공/시험기관 레거시 표 (&lt;label&gt; 없이 &lt;th&gt; 만 존재)</h2>
+    <table>
+      <tr><th>의뢰인명 *</th><td><input name="client_nm" /></td></tr>
+      <tr><th>시료명</th><td><input name="sample_nm" /></td></tr>
+    </table>
+  </section>
+
+  <script>
+    function attachPopup(trigger, anchorEl, listId, options, onSelect) {
+      let popup = null;
+      const close = () => { popup?.remove(); popup = null; anchorEl.setAttribute("aria-expanded", "false"); };
+      trigger.addEventListener("mousedown", () => {
+        if (popup) { close(); return; }
+        anchorEl.setAttribute("aria-expanded", "true");
+        const rect = trigger.getBoundingClientRect();
+        // 실제 React 18/19 포털처럼 20ms 비동기 마운트 재현
+        setTimeout(() => {
+          popup = document.createElement("div");
+          popup.className = "ant-select-dropdown";
+          popup.style.left = `${rect.left}px`;
+          popup.style.top = `${rect.bottom + 4}px`;
+          popup.innerHTML = `<div id="${listId}" role="listbox">${options.map((o) => `<div role="option">${o}</div>`).join("")}</div>`;
+          popup.addEventListener("click", (e) => {
+            const opt = e.target.closest('[role="option"]');
+            if (!opt) return;
+            onSelect(opt.textContent.trim());
+            close();
+          });
+          document.body.appendChild(popup);
+        }, 20);
+      });
+      anchorEl.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    }
+
+    attachPopup(
+      document.querySelector("#antSelectBox .ant-select-selector"),
+      document.getElementById("antCategory"),
+      "antCategory_list",
+      ["인장강도 (Tensile Strength)", "경도 시험 (Rockwell HRC)", "항복강도 (Yield Strength)"],
+      (val) => { document.getElementById("antCategoryText").textContent = val; },
+    );
+
+    attachPopup(
+      document.getElementById("muiVerdict"),
+      document.getElementById("muiVerdict"),
+      "muiVerdict_list",
+      ["적합", "부적합", "보류"],
+      (val) => {
+        document.getElementById("muiVerdict").textContent = val;
+        document.getElementById("muiVerdictHidden").value = val;
+      },
+    );
+
+    const sw = document.getElementById("antSwitch");
+    sw.addEventListener("click", () => {
+      const next = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(next));
+      document.getElementById("antSwitchText").textContent = next ? "ON" : "OFF";
+    });
+  </script>
+</body>
+</html>

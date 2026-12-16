@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>통합 시나리오 테스트 — Local PDF Form Autofill</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --line: #334155; --fg: #e2e8f0; --muted: #94a3b8; --inp: #0f172a; --accent: #3b82f6; }
+    body.light { --bg: #f8fafc; --card: #ffffff; --line: #cbd5e1; --fg: #0f172a; --muted: #475569; --inp: #ffffff; --accent: #2563eb; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0 auto; max-width: 900px; padding: 18px 16px 60px; background: var(--bg); color: var(--fg); }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    h1 { font-size: 19px; margin: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 20; }
+    button.btn { padding: 6px 11px; border-radius: 7px; border: 1px solid var(--line); background: var(--inp); color: var(--fg); cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    button.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.btn.warn { border-color: #f59e0b; color: #f59e0b; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 15px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 14.5px; color: #60a5fa; display: flex; align-items: center; justify-content: space-between; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #334155; color: #cbd5e1; font-weight: 500; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .row > label, .row > .lbl { width: 155px; font-size: 13px; color: var(--muted); flex-shrink: 0; }
+    input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea,
+    .ant-select, .MuiSelect-select, .ant-picker {
+      background: var(--inp); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px;
+    }
+    input[type="text"], input[type="date"], input[type="time"], input[type="number"], select { padding: 7px 10px; min-width: 210px; }
+    .split-group { display: inline-flex; align-items: center; gap: 6px; }
+    .split-group input { min-width: 0; width: 78px; text-align: center; }
+    .split-group.email input { width: 130px; text-align: left; }
+    .ant-picker { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; min-width: 220px; }
+    .ant-picker input { border: none; background: transparent; min-width: 0; flex: 1; padding: 3px 0; outline: none; }
+    .ant-select { position: relative; min-width: 240px; cursor: pointer; }
+    .ant-select-selector { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; }
+    .ant-select-selection-search-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .MuiSelect-select { min-width: 210px; padding: 7px 10px; cursor: pointer; }
+    .ant-select-dropdown {
+      position: fixed; z-index: 9999; background: var(--card); border: 1px solid var(--accent); border-radius: 8px;
+      min-width: 220px; padding: 4px; box-shadow: 0 10px 28px rgba(0,0,0,.45);
+    }
+    [role="option"] { padding: 7px 10px; border-radius: 5px; cursor: pointer; font-size: 13.5px; }
+    [role="option"]:hover { background: rgba(59,130,246,.2); }
+    button[role="switch"] { width: 44px; height: 24px; border-radius: 999px; border: 1px solid var(--line); background: #475569; cursor: pointer; }
+    button[role="switch"][aria-checked="true"] { background: #2563eb; border-color: #60a5fa; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+    th { width: 155px; background: var(--inp); font-size: 13px; color: var(--muted); }
+    td input { width: 100%; min-width: 0; }
+    iframe.live-frame { width: 100%; height: 170px; border: 1px solid var(--line); border-radius: 8px; background: var(--inp); }
+    .log-box { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: #020617; color: #86efac; padding: 10px 12px; border-radius: 8px; max-height: 150px; overflow: auto; white-space: pre-wrap; }
+    .hint { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 통합 실전 시나리오 테스트 하네스 (v1.4)</h1>
+    <span class="hint" id="routeBadge">현재 경로: #step=1</span>
+  </header>
+
+  <nav class="toolbar" aria-label="시나리오 시뮬레이션 제어">
+    <button type="button" class="btn active" id="tabPage1">📄 페이지 1 (분할·달력·연쇄·maxlength)</button>
+    <button type="button" class="btn" id="tabPage2">🧩 페이지 2 (표 th·Shadow DOM·iframe)</button>
+    <button type="button" class="btn warn" id="btnMutateIds" title="개발자가 ID를 바꾼 상황 시뮬레이션 — labelAnchor 복구 검증">💥 ID 강제 변경</button>
+    <button type="button" class="btn" id="btnReload" title="실제 페이지 새로고침 후 재입력 검증">🔄 실제 새로고침</button>
+    <button type="button" class="btn" id="btnTheme">☀️ 라이트/다크</button>
+    <button type="button" class="btn" id="btnReset">🧹 칸 비우기</button>
+  </nav>
+
+  <main id="appRoot"></main>
+
+  <section class="card">
+    <h2>실시간 이벤트 검증 로그 <span class="badge" id="logCount">0건</span></h2>
+    <div id="eventLog" class="log-box">준비됨 — 확장 프로그램으로 각 칸을 찍고 자동 입력 / Undo / 페이지 전환 / 새로고침을 시험해 보세요.</div>
+  </section>
+
+  <!-- Ant Design 에서 hang 을 일으켰던 loading="lazy" iframe 함정 (하단 배치) -->
+  <div style="margin-top: 24px;" class="hint">
+    ※ 아래 숨겨진 <code>&lt;iframe loading="lazy"&gt;</code> 는 Ant Design 문서의 hang 조건을 재현하기 위한 테스트 요소입니다.
+  </div>
+  <iframe loading="lazy" srcdoc="<html><body>lazy frame</body></html>" style="width:1px;height:1px;border:0;opacity:0;" title="lazy-trap"></iframe>
+
+  <script>
+    const appRoot = document.getElementById("appRoot");
+    const eventLog = document.getElementById("eventLog");
+    const logCount = document.getElementById("logCount");
+    const routeBadge = document.getElementById("routeBadge");
+    let logs = 0;
+    let idMutationCount = 0;
+
+    function log(msg) {
+      logs += 1;
+      logCount.textContent = `${logs}건`;
+      const t = new Date().toTimeString().slice(0, 8);
+      eventLog.textContent = `[${t}] ${msg}\n` + eventLog.textContent;
+    }
+
+    function currentStep() {
+      return location.hash === "#step=2" ? 2 : 1;
+    }
+
+    function attachPopup(trigger, anchorEl, listId, options, onSelect) {
+      let popup = null;
+      const close = () => { popup?.remove(); popup = null; anchorEl.setAttribute("aria-expanded", "false"); };
+      trigger.addEventListener("mousedown", () => {
+        if (popup) { close(); return; }
+        anchorEl.setAttribute("aria-expanded", "true");
+        const rect = trigger.getBoundingClientRect();
+        setTimeout(() => {
+          popup = document.createElement("div");
+          popup.className = "ant-select-dropdown";
+          popup.style.left = `${rect.left}px`;
+          popup.style.top = `${rect.bottom + 4}px`;
+          popup.innerHTML = `<div id="${listId}" role="listbox">${options.map((o) => `<div role="option">${o}</div>`).join("")}</div>`;
+          popup.addEventListener("click", (e) => {
+            const opt = e.target.closest('[role="option"]');
+            if (!opt) return;
+            const val = opt.textContent.trim();
+            onSelect(val);
+            log(`커스텀 드롭다운(${anchorEl.id}) 선택됨 → "${val}"`);
+            close();
+          });
+          document.body.appendChild(popup);
+        }, 25);
+      });
+      anchorEl.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    }
+
+    function renderPage1() {
+      const reportId = idMutationCount ? `rnd_report_${idMutationCount}` : "reportNo";
+      appRoot.innerHTML = `
+        <section class="card">
+          <h2>1. 기본 + ID 변경 복구(labelAnchor) + 시간 보정 <span class="badge">ID: #${reportId}</span></h2>
+          <div class="row">
+            <label for="${reportId}">성적서 번호 *</label>
+            <input id="${reportId}" type="text" placeholder="ID 변경 버튼 후에도 labelAnchor 로 복구" />
+          </div>
+          <div class="row">
+            <label for="receivedDate">접수일자 (표준 date)</label>
+            <input id="receivedDate" type="date" />
+          </div>
+          <div class="row">
+            <label for="deliveryTime">희망 시간 (표준 time)</label>
+            <input id="deliveryTime" type="time" />
+            <span class="hint">"오전 04:06", "오후 2시 30분" 자동 보정</span>
+          </div>
+          <div class="row">
+            <label for="resultValue">시험결과 (number)</label>
+            <input id="resultValue" type="number" step="any" />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. 한국형 쪼개진 입력칸 & maxlength 초과 차단 <span class="badge">조각 1/2/3 + 복제(⧉)</span></h2>
+          <div class="row">
+            <span class="lbl">전화번호 (4자×3칸)</span>
+            <span class="split-group">
+              <input id="tel1" type="text" maxlength="4" aria-label="전화번호 앞자리" placeholder="02" /> -
+              <input id="tel2" type="text" maxlength="4" aria-label="전화번호 중간" placeholder="1234" /> -
+              <input id="tel3" type="text" maxlength="4" aria-label="전화번호 뒷자리" placeholder="5678" />
+            </span>
+          </div>
+          <div class="row">
+            <span class="lbl">사업자번호 (3-2-5)</span>
+            <span class="split-group">
+              <input id="biz1" type="text" maxlength="3" aria-label="사업자번호 앞" placeholder="123" /> -
+              <input id="biz2" type="text" maxlength="2" aria-label="사업자번호 중간" placeholder="45" /> -
+              <input id="biz3" type="text" maxlength="5" aria-label="사업자번호 뒤" placeholder="67890" />
+            </span>
+          </div>
+          <div class="row">
+            <span class="lbl">이메일 (id @ domain)</span>
+            <span class="split-group email">
+              <input id="emailId" type="text" aria-label="이메일 아이디" placeholder="user" /> @
+              <input id="emailDomain" type="text" aria-label="이메일 도메인" placeholder="company.com" />
+            </span>
+          </div>
+          <div class="row">
+            <label for="shortCode">5자 제한 칸 (maxlength=5)</label>
+            <input id="shortCode" type="text" maxlength="5" placeholder="6자 이상 넣으면 차단·경고" />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>3. 커스텀 달력 (Enter 확정 필수) & 연쇄 드롭다운 <span class="badge">AntD DatePicker · 시/도→시/군/구</span></h2>
+          <div class="row">
+            <label for="antDate">커스텀 달력 (Enter 필수)</label>
+            <div class="ant-picker">
+              <input id="antDate" type="text" placeholder="Enter 없이 blur 시 초기화됨" />
+              <span>📅</span>
+            </div>
+            <span class="hint" id="antDateStatus">확정값: 없음</span>
+          </div>
+          <div class="row">
+            <label for="sido">연쇄 드롭다운 1 (시/도)</label>
+            <select id="sido">
+              <option value="">시/도 선택</option>
+              <option value="GG">경기도</option>
+              <option value="SE">서울특별시</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="sigungu">연쇄 드롭다운 2 (100ms 후 로드)</label>
+            <select id="sigungu">
+              <option value="">시/도를 먼저 선택하세요</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>4. AntD/MUI 비동기 커스텀 드롭다운 · Switch · 잠긴 칸 안내</h2>
+          <div class="row">
+            <label for="antCategory">시험항목 (AntD Select)</label>
+            <div class="ant-select" id="antSelectBox">
+              <div class="ant-select-selector">
+                <input id="antCategory" type="search" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="antCategory_list" readonly class="ant-select-selection-search-input" />
+                <span class="ant-select-selection-placeholder" id="antCategoryText">선택하세요</span>
+                <span>▾</span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <label id="muiVerdict-label">판정 (MUI Select)</label>
+            <div id="muiVerdict" tabindex="0" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="muiVerdict-label muiVerdict" class="MuiSelect-select">선택하세요</div>
+          </div>
+          <div class="row">
+            <span class="lbl">긴급 스위치 / 잠긴 칸</span>
+            <button type="button" id="antSwitch" role="switch" aria-checked="false" aria-label="긴급 여부"></button>
+            <span class="hint" id="antSwitchText">OFF</span>
+            <div class="ant-form-item-control-input-content" style="margin-left:16px;">
+              <input id="lockedField" disabled value="비활성(클릭 시 배너 안내)" style="min-width:170px;opacity:.55;" />
+            </div>
+          </div>
+        </section>
+      `;
+
+      // 진짜 AntD rc-picker 동작 재현: Enter 키로 확정 안 하면 blur 시 이전 값으로 리셋!
+      const dp = document.getElementById("antDate");
+      const dpStatus = document.getElementById("antDateStatus");
+      let committedDate = "";
+      let draftDate = "";
+      dp.addEventListener("input", () => { draftDate = dp.value; });
+      dp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          committedDate = draftDate;
+          dpStatus.textContent = `확정값: ${committedDate} ✅`;
+          log(`커스텀 달력 Enter 확정 → "${committedDate}"`);
+        }
+      });
+      dp.addEventListener("blur", () => {
+        if (dp.value !== committedDate) {
+          dp.value = committedDate;
+          log(`커스텀 달력 blur 시 미확정 값 롤백됨`);
+        }
+      });
+
+      // 연쇄 드롭다운: 100ms 비동기 옵션 채움
+      const sido = document.getElementById("sido");
+      const sigungu = document.getElementById("sigungu");
+      sido.addEventListener("change", () => {
+        log(`시/도 변경 → "${sido.value}" (100ms 뒤 시/군/구 로드)`);
+        sigungu.innerHTML = `<option value="">로딩 중…</option>`;
+        setTimeout(() => {
+          sigungu.innerHTML = sido.value === "GG"
+            ? `<option value="">선택</option><option value="SN">성남시</option><option value="SW">수원시</option>`
+            : sido.value === "SE"
+              ? `<option value="">선택</option><option value="GN">강남구</option><option value="SP">송파구</option>`
+              : `<option value="">시/도를 먼저 선택하세요</option>`;
+        }, 100);
+      });
+      sigungu.addEventListener("change", () => log(`연쇄 시/군/구 선택됨 → "${sigungu.value}" ✅`));
+
+      attachPopup(
+        document.querySelector("#antSelectBox .ant-select-selector"),
+        document.getElementById("antCategory"),
+        "antCategory_list",
+        ["인장강도 (Tensile Strength)", "경도 시험 (Rockwell HRC)", "항복강도 (Yield Strength)"],
+        (val) => { document.getElementById("antCategoryText").textContent = val; },
+      );
+      attachPopup(
+        document.getElementById("muiVerdict"),
+        document.getElementById("muiVerdict"),
+        "muiVerdict_list",
+        ["적합", "부적합", "보류"],
+        (val) => { document.getElementById("muiVerdict").textContent = val; },
+      );
+
+      const sw = document.getElementById("antSwitch");
+      sw.addEventListener("click", () => {
+        const next = sw.getAttribute("aria-checked") !== "true";
+        sw.setAttribute("aria-checked", String(next));
+        document.getElementById("antSwitchText").textContent = next ? "ON" : "OFF";
+        log(`Switch 토글 → ${next ? "ON" : "OFF"}`);
+      });
+
+      for (const el of appRoot.querySelectorAll("input, select")) {
+        el.addEventListener("change", () => log(`입력 변경: #${el.id || el.name} = "${el.value}"`));
+      }
+    }
+
+    function renderPage2() {
+      appRoot.innerHTML = `
+        <section class="card">
+          <h2>5. 한국 공공/시험기관 레거시 표 (&lt;label&gt; 없이 &lt;th&gt; 만 존재)</h2>
+          <table>
+            <tr><th>의뢰인명 *</th><td><input name="client_nm" placeholder="th 에서 labelAnchor 자동 추출" /></td></tr>
+            <tr><th>시료명</th><td><input name="sample_nm" placeholder="th 에서 labelAnchor 자동 추출" /></td></tr>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>6. Open Shadow DOM 입력 칸</h2>
+          <div id="shadowHost"></div>
+        </section>
+
+        <section class="card">
+          <h2>7. iframe 내부 입력 폼 (srcdoc — file:// 에서도 바로 동작)</h2>
+          <iframe class="live-frame" title="inner-form" srcdoc="<!doctype html><html lang='ko'><head><meta charset='utf-8'><style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:12px;margin:0}label{display:inline-block;width:110px;font-size:13px;color:#94a3b8}input{padding:6px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;width:240px}div{margin-bottom:10px}</style></head><body><div><label for='iframeReport'>성적서 번호</label><input id='iframeReport' name='iframeReport' placeholder='iframe 안의 칸' /></div><div><label for='iframeNote'>비고</label><input id='iframeNote' name='iframeNote' placeholder='iframe 안의 비고' /></div></body></html>"></iframe>
+        </section>
+      `;
+
+      const host = document.getElementById("shadowHost");
+      const shadow = host.attachShadow({ mode: "open" });
+      shadow.innerHTML = `
+        <style>
+          .r { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-family: system-ui, sans-serif; }
+          label { width: 155px; font-size: 13px; color: #94a3b8; }
+          input { padding: 7px 10px; min-width: 240px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+        </style>
+        <div class="r"><label for="shadowReport">성적서 번호 (Shadow)</label><input id="shadowReport" name="shadowReport" /></div>
+        <div class="r"><label for="shadowClient">의뢰인 (Shadow)</label><input id="shadowClient" name="shadowClient" /></div>
+      `;
+      for (const el of shadow.querySelectorAll("input")) {
+        el.addEventListener("change", () => log(`Shadow DOM 입력 변경: #${el.id} = "${el.value}"`));
+      }
+      for (const el of appRoot.querySelectorAll("input")) {
+        el.addEventListener("change", () => log(`레거시 표 입력 변경: [name=${el.name}] = "${el.value}"`));
+      }
+    }
+
+    function renderRoute() {
+      const step = currentStep();
+      routeBadge.textContent = `현재 경로: #step=${step}`;
+      document.getElementById("tabPage1").classList.toggle("active", step === 1);
+      document.getElementById("tabPage2").classList.toggle("active", step === 2);
+      if (step === 1) renderPage1();
+      else renderPage2();
+      log(`SPA 화면 렌더링 완료 (#step=${step})`);
+    }
+
+    document.getElementById("tabPage1").addEventListener("click", () => { location.hash = "#step=1"; });
+    document.getElementById("tabPage2").addEventListener("click", () => { location.hash = "#step=2"; });
+    window.addEventListener("hashchange", renderRoute);
+
+    document.getElementById("btnMutateIds").addEventListener("click", () => {
+      idMutationCount += 1;
+      if (currentStep() !== 1) location.hash = "#step=1";
+      else renderPage1();
+      log(`💥 #reportNo → #rnd_report_${idMutationCount} 로 ID 변경됨! 옛 템플릿으로 '자동 입력' 눌러 labelAnchor 복구 확인`);
+    });
+
+    document.getElementById("btnReload").addEventListener("click", () => location.reload());
+    document.getElementById("btnTheme").addEventListener("click", () => document.body.classList.toggle("light"));
+    document.getElementById("btnReset").addEventListener("click", () => renderRoute());
+
+    if (!location.hash) history.replaceState(null, "", "#step=1");
+    renderRoute();
+  </script>
+</body>
+</html>

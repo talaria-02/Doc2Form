@@ -1,0 +1,33 @@
+{
+  "name": "local-pdf-form-autofill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "100% 로컬 디지털 PDF 영역 추출 -> 크롬 웹폼 원클릭 자동 입력 (MV3)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "build": "vite build && node scripts/copy_pdfjs_assets.mjs && vite build --config vite.content.config.ts && node scripts/verify_dist.mjs",
+    "package": "npm run build && node scripts/package_cws.mjs",
+    "demo:pdf": "node demo/generate_sample_pdf.mjs",
+    "demo:docs": "node demo/generate_sample_docs.mjs",
+    "icons": "node scripts/generate_icons.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@types/chrome": "^0.3.10",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^29.1.1",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

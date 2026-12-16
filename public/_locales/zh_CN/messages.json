@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Doc2Form: 本地文档自动填表"
+  },
+  "extDescription": {
+    "message": "从本地 PDF、Word、Excel、CSV 提取内容直接填入网页表单，支持一键撤销。纯本地运行，不上传文件，无需登录。"
+  },
+  "actionTitle": {
+    "message": "打开 Doc2Form"
+  },
+  "commandRunAutofill": {
+    "message": "使用当前模板自动填写表单"
+  }
+}
